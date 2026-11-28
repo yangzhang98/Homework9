@@ -1,0 +1,6 @@
+mystat
+myls
+mytail
+myfind
+*.dSYM/
+.DS_Store

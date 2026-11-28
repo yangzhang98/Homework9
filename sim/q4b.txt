@@ -1,0 +1,23 @@
+ARG seed 2
+ARG numInodes 3
+ARG numData 8
+ARG numRequests 100
+ARG reverse False
+ARG printFinal True
+
+Initial state
+
+inode bitmap  100
+inodes       [d a:0 r:2][][]
+data bitmap   10000000
+data         [(.,0) (..,0)][][][][][][][]
+
+mkdir("/c");
+
+inode bitmap  110
+inodes       [d a:0 r:3][d a:1 r:2][]
+data bitmap   11000000
+data         [(.,0) (..,0) (c,1)][(.,1) (..,0)][][][][][][]
+
+creat("/c/h");
+File system out of inodes; rerun with more via command-line flag?
