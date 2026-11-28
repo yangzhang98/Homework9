@@ -1,5 +1,5 @@
-// myls.c - 简化版 ls，支持 -l
-// 用法: myls [-l] [directory]
+// myls.c - simple version of ls, supports -l
+// Usage: myls [-l] [directory]
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,7 +11,7 @@
 #include <time.h>
 #include <limits.h>
 
-// 把 st_mode 转成 "drwxr-xr-x" 这种字符串
+// Turn st_mode into a string like "drwxr-xr-x"
 static void mode_to_str(mode_t m, char *s) {
     s[0] = S_ISDIR(m) ? 'd' : S_ISLNK(m) ? 'l' : S_ISCHR(m) ? 'c' :
            S_ISBLK(m) ? 'b' : S_ISFIFO(m) ? 'p' : S_ISSOCK(m) ? 's' : '-';
@@ -23,7 +23,7 @@ static void mode_to_str(mode_t m, char *s) {
 
 static void print_long(const char *dir, const char *name) {
     char path[PATH_MAX];
-    snprintf(path, sizeof(path), "%s/%s", dir, name);   // readdir 只给名字，要拼成完整路径再 stat
+    snprintf(path, sizeof(path), "%s/%s", dir, name);   // readdir only gives the name, so build the full path before calling stat
     struct stat sb;
     if (lstat(path, &sb) == -1) { perror(path); return; }
 
@@ -38,7 +38,7 @@ static void print_long(const char *dir, const char *name) {
            mode, (long)sb.st_nlink,
            pw ? pw->pw_name : "?", gr ? gr->gr_name : "?",
            (long long)sb.st_size, tbuf, name);
-    if (S_ISLNK(sb.st_mode)) {               // 符号链接顺便显示指向
+    if (S_ISLNK(sb.st_mode)) {               // for symlinks, also show where it points
         char target[PATH_MAX];
         ssize_t n = readlink(path, target, sizeof(target) - 1);
         if (n >= 0) { target[n] = '\0'; printf(" -> %s", target); }
@@ -67,7 +67,7 @@ int main(int argc, char *argv[]) {
 
     struct dirent *d;
     while ((d = readdir(dp)) != NULL) {
-        if (d->d_name[0] == '.') continue;   // 跟 ls 一样默认不显示隐藏文件和 . ..
+        if (d->d_name[0] == '.') continue;   // like ls, hide dotfiles and . .. by default
         if (longfmt) print_long(dir, d->d_name);
         else         printf("%s\n", d->d_name);
     }

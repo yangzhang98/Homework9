@@ -1,7 +1,7 @@
-// mytail.c - 打印文件最后 n 行
-// 用法: mytail -n file    例如: mytail -5 log.txt
-// 思路：不从头读，而是 lseek 到文件末尾附近，一块一块往前读，
-//       数换行符，数够 n 行就停，然后从那个位置往后输出到文件末尾。
+// mytail.c - print the last n lines of a file
+// Usage: mytail -n file    e.g. mytail -5 log.txt
+// Idea: instead of reading from the start, lseek to near the end of the file and read backwards block by block,
+//       counting newlines. Stop once we have n lines, then print from that spot to the end of the file.
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -27,12 +27,12 @@ int main(int argc, char *argv[]) {
     if (size == 0) { close(fd); return 0; }
 
     char buf[BLOCK];
-    off_t pos = size;      // 当前块的起点（从末尾开始往前挪）
-    off_t start = 0;       // 最终要从哪里开始输出，默认整个文件
+    off_t pos = size;      // start of the current block (moves backwards from the end)
+    off_t start = 0;       // where output should start, default is the whole file
     int newlines = 0;
     int found = 0;
 
-    // 如果文件以 '\n' 结尾，最后那个换行不算"一行的开始"，需要多数一个
+    // if the file ends with '\n', that last newline doesn't start a line, so count one extra
     char last;
     lseek(fd, size - 1, SEEK_SET);
     read(fd, &last, 1);
@@ -45,17 +45,17 @@ int main(int argc, char *argv[]) {
         ssize_t r = read(fd, buf, chunk);
         if (r < 0) { perror("read"); exit(1); }
 
-        // 在这一块里从后往前找 '\n'
+        // search this block backwards for '\n'
         for (ssize_t i = r - 1; i >= 0; i--) {
             if (buf[i] == '\n' && ++newlines == target) {
-                start = pos + i + 1;   // 第 target 个换行之后就是要输出的第一行
+                start = pos + i + 1;   // the first line to print starts right after the target-th newline
                 found = 1;
                 break;
             }
         }
     }
 
-    // 从 start 一直输出到文件末尾
+    // print from start to the end of the file
     lseek(fd, start, SEEK_SET);
     ssize_t r;
     while ((r = read(fd, buf, BLOCK)) > 0)

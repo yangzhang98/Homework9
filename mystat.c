@@ -1,4 +1,4 @@
-// mystat.c - 简化版 stat：对给定文件/目录调用 stat() 并打印元数据
+// mystat.c - simple version of stat: calls stat() on a file/directory and prints its metadata
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
@@ -24,7 +24,7 @@ int main(int argc, char *argv[]) {
         exit(1);
     }
     struct stat sb;
-    // lstat: 如果是符号链接，看链接本身而不是它指向的文件（和真 stat 命令一致）
+    // lstat: for a symlink, look at the link itself, not the file it points to (same as the real stat command)
     if (lstat(argv[1], &sb) == -1) {
         perror("stat");
         exit(1);
